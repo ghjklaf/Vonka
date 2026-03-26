@@ -1609,10 +1609,23 @@ do
                 BorderColor3 = 'OutlineColor';
             });
 
-            Library:OnHighlight(Outer, Outer,
-                { BorderColor3 = 'AccentColor' },
-                { BorderColor3 = 'Black' }
-            );
+            Outer.MouseEnter:Connect(function()
+                TweenService:Create(Outer, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
+                    BorderColor3 = Library.AccentColor
+                }):Play();
+                TweenService:Create(Inner, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
+                    BackgroundColor3 = Library:GetDarkerColor(Library.MainColor)
+                }):Play();
+            end);
+
+            Outer.MouseLeave:Connect(function()
+                TweenService:Create(Outer, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
+                    BorderColor3 = Color3.new(0, 0, 0)
+                }):Play();
+                TweenService:Create(Inner, TweenInfo.new(0.15, Enum.EasingStyle.Quad), {
+                    BackgroundColor3 = Library.MainColor
+                }):Play();
+            end);
 
             return Outer, Inner, Label
         end
@@ -1717,19 +1730,6 @@ do
             end
 
             InitEvents(SubButton)
-            return SubButton
-        end
-
-        if type(Button.Tooltip) == 'string' then
-            Button:AddTooltip(Button.Tooltip)
-        end
-
-        Groupbox:AddBlank(5);
-        Groupbox:Resize();
-
-        return Button;
-    end;
-
     function Funcs:AddDivider()
         local Groupbox = self;
         local Container = self.Container
@@ -1738,23 +1738,22 @@ do
             Type = 'Divider',
         }
 
-        Groupbox:AddBlank(2);
-        local DividerOuter = Library:Create('Frame', {
-            BackgroundColor3 = Color3.new(0, 0, 0);
-            BorderColor3 = Color3.new(0, 0, 0);
-            Size = UDim2.new(1, -4, 0, 5);
+        Groupbox:AddBlank(4);
+        local DividerLine = Library:Create('Frame', {
+            BackgroundColor3 = Library.OutlineColor;
+            BorderSizePixel = 0;
+            Size = UDim2.new(1, -8, 0, 1);
             ZIndex = 5;
             Parent = Container;
         });
 
-        local DividerInner = Library:Create('Frame', {
-            BackgroundColor3 = Library.MainColor;
-            BorderColor3 = Library.OutlineColor;
-            BorderMode = Enum.BorderMode.Inset;
-            Size = UDim2.new(1, 0, 1, 0);
-            ZIndex = 6;
-            Parent = DividerOuter;
+        Library:AddToRegistry(DividerLine, {
+            BackgroundColor3 = 'OutlineColor';
         });
+
+        Groupbox:AddBlank(4);
+        Groupbox:Resize();
+    end });
 
         Library:AddToRegistry(DividerOuter, {
             BorderColor3 = 'Black';
@@ -1976,12 +1975,12 @@ do
         local ToggleOuter = Library:Create('Frame', {
             BackgroundColor3 = Color3.new(0, 0, 0);
             BorderColor3 = Color3.new(0, 0, 0);
-            Size = UDim2.new(0, 13, 0, 13);
+            Size = UDim2.new(0, 36, 0, 20);
             ZIndex = 5;
             Parent = Container;
         });
 
-        Library:AddCorner(ToggleOuter, 3);
+        Library:AddCorner(ToggleOuter, 10);
 
         Library:AddToRegistry(ToggleOuter, {
             BorderColor3 = 'Black';
@@ -1996,12 +1995,23 @@ do
             Parent = ToggleOuter;
         });
 
-        Library:AddCorner(ToggleInner, 2);
+        Library:AddCorner(ToggleInner, 9);
 
         Library:AddToRegistry(ToggleInner, {
             BackgroundColor3 = 'MainColor';
             BorderColor3 = 'OutlineColor';
         });
+
+        local ToggleThumb = Library:Create('Frame', {
+            BackgroundColor3 = Color3.fromRGB(255, 255, 255);
+            BorderSizePixel = 0;
+            Position = UDim2.new(0, 2, 0.5, -8);
+            Size = UDim2.new(0, 16, 0, 16);
+            ZIndex = 7;
+            Parent = ToggleInner;
+        });
+
+        Library:AddCorner(ToggleThumb, 8);
 
         local IconOffset = 0;
         if Info.Icon then
@@ -2009,21 +2019,21 @@ do
             local Icon = Library:Create('ImageLabel', {
                 BackgroundTransparency = 1;
                 Size = UDim2.new(0, 14, 0, 14);
-                Position = UDim2.new(1, 6, 0, 0);
+                Position = UDim2.new(1, 6, 0, 3);
                 Image = Info.Icon;
                 ZIndex = 7;
-                Parent = ToggleInner;
+                Parent = ToggleOuter;
             });
         end
 
         local ToggleLabel = Library:CreateLabel({
-            Size = UDim2.new(0, 216 - IconOffset, 1, 0);
+            Size = UDim2.new(0, 200 - IconOffset, 1, 0);
             Position = UDim2.new(1, 6 + IconOffset, 0, 0);
             TextSize = 14;
             Text = Info.Text;
             TextXAlignment = Enum.TextXAlignment.Left;
             ZIndex = 6;
-            Parent = ToggleInner;
+            Parent = ToggleOuter;
         });
 
         Library:Create('UIListLayout', {
@@ -2043,13 +2053,21 @@ do
 
         Library:OnHighlight(ToggleRegion, ToggleOuter,
             { BorderColor3 = 'AccentColor' },
-            { BorderColor3 = 'Black' }
-        );
+        function Toggle:Display()
+            local TargetPosition = Toggle.Value and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8);
+            
+            TweenService:Create(ToggleThumb, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                Position = TargetPosition
+            }):Play();
+            
+            TweenService:Create(ToggleInner, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                BackgroundColor3 = Toggle.Value and Library.AccentColor or Library.MainColor,
+                BorderColor3 = Toggle.Value and Library.AccentColorDark or Library.OutlineColor
+            }):Play();
 
-        function Toggle:UpdateColors()
-            Toggle:Display();
+            Library.RegistryMap[ToggleInner].Properties.BackgroundColor3 = Toggle.Value and 'AccentColor' or 'MainColor';
+            Library.RegistryMap[ToggleInner].Properties.BorderColor3 = Toggle.Value and 'AccentColorDark' or 'OutlineColor';
         end;
-
         if type(Info.Tooltip) == 'string' then
             Library:AddToolTip(Info.Tooltip, ToggleRegion)
         end
@@ -2158,25 +2176,6 @@ do
         Library:AddCorner(SliderOuter, 4);
 
         Library:AddToRegistry(SliderOuter, {
-            BorderColor3 = 'Black';
-        });
-
-        local SliderInner = Library:Create('Frame', {
-            BackgroundColor3 = Library.MainColor;
-            BorderColor3 = Library.OutlineColor;
-            BorderMode = Enum.BorderMode.Inset;
-            Size = UDim2.new(1, 0, 1, 0);
-            ZIndex = 6;
-            Parent = SliderOuter;
-        });
-
-        Library:AddCorner(SliderInner, 3);
-
-        Library:AddToRegistry(SliderInner, {
-            BackgroundColor3 = 'MainColor';
-            BorderColor3 = 'OutlineColor';
-        });
-
         local Fill = Library:Create('Frame', {
             BackgroundColor3 = Library.AccentColor;
             BorderColor3 = Library.AccentColorDark;
@@ -2192,6 +2191,18 @@ do
             BorderColor3 = 'AccentColorDark';
         });
 
+        local SliderHandle = Library:Create('Frame', {
+            BackgroundColor3 = Color3.fromRGB(255, 255, 255);
+            BorderSizePixel = 0;
+            AnchorPoint = Vector2.new(0.5, 0.5);
+            Position = UDim2.new(0, 0, 0.5, 0);
+            Size = UDim2.new(0, 10, 0, 10);
+            ZIndex = 9;
+            Parent = Fill;
+        });
+
+        Library:AddCorner(SliderHandle, 5);
+
         local HideBorderRight = Library:Create('Frame', {
             BackgroundColor3 = Library.AccentColor;
             BorderSizePixel = 0;
@@ -2204,14 +2215,19 @@ do
         Library:AddToRegistry(HideBorderRight, {
             BackgroundColor3 = 'AccentColor';
         });
+        Library:AddCorner(Fill, 3);
 
-        local DisplayLabel = Library:CreateLabel({
-            Size = UDim2.new(1, 0, 1, 0);
-            TextSize = 14;
-            Text = 'Infinite';
-            ZIndex = 9;
-            Parent = SliderInner;
+        Library:AddToRegistry(Fill, {
+            BackgroundColor3 = 'AccentColor';
+            BorderColor3 = 'AccentColorDark';
         });
+
+        function Slider:UpdateColors()
+            Fill.BackgroundColor3 = Library.AccentColor;
+            Fill.BorderColor3 = Library.AccentColorDark;
+        end;HideBorderRight.Visible = not (X == Slider.MaxSize or X == 0);
+            SliderHandle.Visible = X > 0;
+        end;
 
         Library:OnHighlight(SliderOuter, SliderOuter,
             { BorderColor3 = 'AccentColor' },
@@ -2614,17 +2630,21 @@ do
                                 if Selected then
                                     Dropdown.Value[Value] = true;
                                 else
-                                    Dropdown.Value[Value] = nil;
-                                end;
-                            else
-                                Selected = Try;
+        function Dropdown:OpenDropdown()
+            ListOuter.Visible = true;
+            Library.OpenedFrames[ListOuter] = true;
+            TweenService:Create(DropdownArrow, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+                Rotation = 180
+            }):Play();
+        end;
 
-                                if Selected then
-                                    Dropdown.Value = Value;
-                                else
-                                    Dropdown.Value = nil;
-                                end;
-
+        function Dropdown:CloseDropdown()
+            ListOuter.Visible = false;
+            Library.OpenedFrames[ListOuter] = nil;
+            TweenService:Create(DropdownArrow, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+                Rotation = 0
+            }):Play();
+        end;
                                 for _, OtherButton in next, Buttons do
                                     OtherButton:UpdateButton();
                                 end;
@@ -2641,16 +2661,20 @@ do
                     end;
                 end);
 
-                Table:UpdateButton();
-                Dropdown:Display();
+        function Dropdown:OpenDropdown()
+            ListOuter.Visible = true;
+            Library.OpenedFrames[ListOuter] = true;
+            TweenService:Create(DropdownArrow, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+                Rotation = 180
+            }):Play();
+        end;
 
-                Buttons[Button] = Table;
-            end;
-
-            Scrolling.CanvasSize = UDim2.fromOffset(0, (Count * 20) + 1);
-
-            local Y = math.clamp(Count * 20, 0, MAX_DROPDOWN_ITEMS * 20) + 1;
-            RecalculateListSize(Y);
+        function Dropdown:CloseDropdown()
+            ListOuter.Visible = false;
+            Library.OpenedFrames[ListOuter] = nil;
+            TweenService:Create(DropdownArrow, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+                Rotation = 0
+            }):Play();
         end;
 
         function Dropdown:SetValues(NewValues)
@@ -3336,23 +3360,35 @@ function Library:CreateWindow(...)
             ScrollBarThickness = 0;
             ZIndex = 2;
             Parent = TabFrame;
-        });
+        function Tab:ShowTab()
+            for _, Tab in next, Window.Tabs do
+                Tab:HideTab();
+            end;
 
-        local RightSide = Library:Create('ScrollingFrame', {
-            BackgroundTransparency = 1;
-            BorderSizePixel = 0;
-            Position = UDim2.new(0.5, 4 + 1, 0, 8 - 1);
-            Size = UDim2.new(0.5, -12 + 2, 0, 507 + 2);
-            CanvasSize = UDim2.new(0, 0, 0, 0);
-            BottomImage = '';
-            TopImage = '';
-            ScrollBarThickness = 0;
-            ZIndex = 2;
-            Parent = TabFrame;
-        });
+            TweenService:Create(Blocker, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+                BackgroundTransparency = 0
+            }):Play();
+            
+            TweenService:Create(TabButton, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+                BackgroundColor3 = Library.MainColor
+            }):Play();
+            
+            Library.RegistryMap[TabButton].Properties.BackgroundColor3 = 'MainColor';
+            TabFrame.Visible = true;
+        end;
 
-        Library:Create('UIListLayout', {
-            Padding = UDim.new(0, 8);
+        function Tab:HideTab()
+            TweenService:Create(Blocker, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+                BackgroundTransparency = 1
+            }):Play();
+            
+            TweenService:Create(TabButton, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+                BackgroundColor3 = Library.BackgroundColor
+            }):Play();
+            
+            Library.RegistryMap[TabButton].Properties.BackgroundColor3 = 'BackgroundColor';
+            TabFrame.Visible = false;
+        end;Padding = UDim.new(0, 8);
             FillDirection = Enum.FillDirection.Vertical;
             SortOrder = Enum.SortOrder.LayoutOrder;
             HorizontalAlignment = Enum.HorizontalAlignment.Center;
@@ -3814,8 +3850,179 @@ function Library:CreateWindow(...)
         end;
 
         task.wait(FadeTime);
+-- Settings Tab System
+function Library:CreateSettingsTab(Window)
+    local SettingsTab = Window:AddTab('Settings')
+    
+    -- Left side - Config Management
+    local ConfigBox = SettingsTab:AddLeftGroupbox('Create Configs')
+    local ConfigSettingsBox = SettingsTab:AddLeftGroupbox('Config Settings')
+    
+    -- Right side - UI Settings
+    local UISettingsBox = SettingsTab:AddRightGroupbox('UI Settings')
+    local OtherBox = SettingsTab:AddRightGroupbox('Other')
+    
+    -- Config name input
+    local ConfigName = ''
+    ConfigBox:AddInput('ConfigName', {
+        Default = '';
+        Numeric = false;
+        Finished = true;
+        Text = 'Name';
+        Tooltip = 'Enter config name';
+        Placeholder = 'Config name...';
+        Callback = function(Value)
+            ConfigName = Value
+        end
+    })
+    
+    -- Load button
+    ConfigBox:AddButton({
+        Text = 'Load';
+        Func = function()
+            if Library.SaveManager and ConfigName ~= '' then
+                Library.SaveManager:Load(ConfigName)
+                Library:Notify('Loaded config: ' .. ConfigName, 3)
+            else
+                Library:Notify('Enter a config name!', 3)
+            end
+        end;
+        Tooltip = 'Load the specified config'
+    })
+    
+    -- Config management buttons
+    ConfigSettingsBox:AddButton({
+        Text = 'Load';
+        Func = function()
+            if Library.SaveManager then
+                Library.SaveManager:Load(Library.SaveManager.CurrentConfig)
+                Library:Notify('Config loaded!', 3)
+            end
+        end;
+        Tooltip = 'Reload current config'
+    })
+    
+    ConfigSettingsBox:AddButton({
+        Text = 'Update';
+        Func = function()
+            if Library.SaveManager then
+                Library.SaveManager:Save()
+                Library:Notify('Config saved!', 3)
+            end
+        end;
+        Tooltip = 'Save current settings'
+    })
+    
+    ConfigSettingsBox:AddButton({
+        Text = 'Delete';
+        Func = function()
+            if Library.SaveManager then
+                Library.SaveManager:Delete(Library.SaveManager.CurrentConfig)
+                Library:Notify('Config deleted!', 3)
+            end
+        end;
+        DoubleClick = true;
+        Tooltip = 'Delete current config (double click)'
+    })
+    
+    ConfigSettingsBox:AddButton({
+        Text = 'Refresh';
+        Func = function()
+            if Library.SaveManager then
+                Library.SaveManager:Refresh()
+                Library:Notify('Config list refreshed!', 2)
+            end
+        end;
+        Tooltip = 'Refresh config list'
+    })
+    
+    -- UI Settings
+    UISettingsBox:AddToggle('ShowGameName', {
+        Text = 'Show Game Name';
+        Default = true;
+        Tooltip = 'Display game name in menu title';
+        Callback = function(Value)
+            if Value then
+                local GameName = game:GetService('MarketplaceService'):GetProductInfo(game.PlaceId).Name
+                Window:SetWindowTitle(GameName)
+            else
+                Window:SetWindowTitle('Menu')
+            end
+        end
+    })
+    
+    UISettingsBox:AddInput('MenuTitle', {
+        Default = 'Menu';
+        Numeric = false;
+        Finished = true;
+        Text = 'Menu Title';
+        Tooltip = 'Custom menu title';
+        Placeholder = 'Enter title...';
+        Callback = function(Value)
+            Window:SetWindowTitle(Value)
+        end
+    })
+    
+    UISettingsBox:AddInput('Domain', {
+        Default = '';
+        Numeric = false;
+        Finished = true;
+        Text = 'Domain';
+        Tooltip = 'Watermark domain text';
+        Placeholder = 'domain.gg';
+        Callback = function(Value)
+            -- Update watermark if exists
+        end
+    })
+    
+    UISettingsBox:AddLabel('Domain Accent'):AddColorPicker('DomainAccent', {
+        Default = Library.AccentColor;
+        Title = 'Domain Accent';
+        Transparency = 0;
+        Callback = function(Value)
+            -- Update domain accent color
+        end;
+    })
+    
+    UISettingsBox:AddLabel('Menu Accent'):AddColorPicker('MenuAccent', {
+        Default = Library.AccentColor;
+        Title = 'Menu Accent';
+        Transparency = 0;
+        Callback = function(Value)
+            Library.AccentColor = Value
+            Library.AccentColorDark = Library:GetDarkerColor(Value)
+            Library:UpdateColorsUsingRegistry()
+        end;
+    })
+    
+    -- Other settings
+    OtherBox:AddToggle('ShowKeybinds', {
+        Text = 'Show Keybinds';
+        Default = false;
+        Tooltip = 'Display keybind list';
+        Callback = function(Value)
+            Library.KeybindFrame.Visible = Value
+        end
+    })
+    
+    OtherBox:AddToggle('Watermark', {
+        Text = 'Show Watermark';
+        Default = false;
+        Tooltip = 'Display watermark';
+        Callback = function(Value)
+            Library:SetWatermarkVisibility(Value)
+        end
+    })
+    
+    -- Add dividers for organization
+    ConfigBox:AddDivider()
+    UISettingsBox:AddDivider()
+    
+    return SettingsTab
+end
 
-        Outer.Visible = Toggled;
+getgenv().Library = Library
+return LibraryVisible = Toggled;
 
         Fading = false;
     end
